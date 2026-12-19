@@ -32,5 +32,9 @@ install: ~/.config \
 ~/.config/%:
 	ln -s $(current_dir)/.config/$(shell basename $@) $@
 
+.PHONY: install-desktop
+install-desktop:
+	bash "$(current_dir)/pkgs/install-hyprland.sh" --config-only
+
 hyprcwd:
 	@install -Dm755 pkgs/hyprcwd --target-directory "$(BINDIR)"
