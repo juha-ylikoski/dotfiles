@@ -20,7 +20,7 @@ die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 usage() {
     cat <<'EOF'
 Usage: pkgs/install-hyprland.sh [options]
-Default: print the plan without making changes. Applying requires yay.
+Default: print the plan without making changes. Applying builds yay if missing.
   --apply              Confirm and perform the full Arch upgrade and setup
   --config-only        Link desktop dotfiles only (no sudo)
   --sddm               Install and enable SDDM for the next boot
@@ -84,8 +84,15 @@ if [[ $action == config-only ]]; then
     exit 0
 fi
 
+bootstrap_yay=false
+if ((${#aur_packages[@]})) && ! command -v yay >/dev/null; then
+    bootstrap_yay=true
+    packages+=(base-devel git)
+fi
+
 printf 'Full Arch upgrade and install (official repositories):\n'
 printf '  %s\n' "${packages[@]}"
+if $bootstrap_yay; then printf 'Build and install yay from the AUR as your regular user.\n'; fi
 if ((${#aur_packages[@]})); then
     printf 'Then install via yay (review build files and prompts):\n'
     printf '  %s\n' "${aur_packages[@]}"
@@ -101,9 +108,6 @@ if $nvidia; then printf 'No manual changes to bootloader or initramfs configurat
 [[ $config_home == /* ]] || die 'XDG_CONFIG_HOME must be an absolute path.'
 command -v pacman >/dev/null || die 'pacman is required (run on Arch Linux).'
 command -v sudo >/dev/null || die 'sudo is required.'
-if ((${#aur_packages[@]})); then
-    command -v yay >/dev/null || die 'Install yay before running with --apply.'
-fi
 for header in "${headers[@]}"; do
     pacman -Q "${header%-headers}" >/dev/null || die "Install the kernel ${header%-headers} first."
 done
@@ -119,7 +123,20 @@ read -r -p 'Proceed? [y/N] ' answer || exit 1
 
 trap 'printf "Setup failed at line %s; inspect the output above before retrying.\n" "$LINENO" >&2' ERR
 sudo pacman -Syu --needed -- "${packages[@]}"
+if $bootstrap_yay; then
+    (
+        build_dir=$(mktemp -d)
+        trap 'rm -rf -- "$build_dir"' EXIT
+        git clone https://aur.archlinux.org/yay.git "$build_dir/yay"
+        cd -- "$build_dir/yay"
+        printf 'Review the yay build files in %s before continuing.\n' "$PWD"
+        read -r -p 'Build and install yay? [y/N] ' answer
+        [[ $answer == [yY] ]] || die 'yay installation declined.'
+        makepkg --syncdeps --install --needed
+    )
+fi
 if ((${#aur_packages[@]})); then
+    command -v yay >/dev/null || die 'yay is not on PATH after setup.'
     yay -S --aur --needed -- "${aur_packages[@]}"
 fi
 if [[ ! -e /usr/local/bin/hyprcwd && ! -L /usr/local/bin/hyprcwd ]]; then

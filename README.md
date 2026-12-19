@@ -18,8 +18,10 @@ default. Add `--desktop-apps` for Firefox, MPV, and Pavucontrol. The network
 tray applet assumes NetworkManager is already in use; the installer does not
 change networking. Waybar's optional logout button needs `wlogout`, which is
 not installed by the bootstrap. The fixed AUR list in `pkgs/install-hyprland.sh`
-contains `waybar-git`, `cryptomator`, and `docker-sbx`. Install `yay` before using `--apply`; it runs after the
-official package transaction with prompts enabled.
+contains `waybar-git`, `cryptomator`, and `docker-sbx`. After the official
+package transaction, the installer builds `yay` from the AUR if it is missing.
+Review its build files before confirming. The installer then uses `yay` to
+install the listed packages with prompts enabled.
 
 On the **RTX 2070** machine only, select the kernel package you already use:
 
