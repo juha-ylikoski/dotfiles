@@ -10,7 +10,7 @@ packages=(hyprland hypridle hyprlock xdg-desktop-portal-hyprland xdg-desktop-por
     pacman-contrib python-requests brightnessctl pamixer pipewire pipewire-pulse wireplumber
     polkit-gnome gsettings-desktop-schemas network-manager-applet
     bluez bluez-utils blueman
-    papirus-icon-theme ttf-jetbrains-mono-nerd noto-fonts-emoji)
+    papirus-icon-theme ttf-jetbrains-mono-nerd noto-fonts-emoji wl-clipboard htop)
 headers=()
 aur_packages=(waybar-git cryptomator docker-sbx)
 sddm=false desktop=false nvidia=false multilib=false
