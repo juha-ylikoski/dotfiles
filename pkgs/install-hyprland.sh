@@ -12,7 +12,7 @@ packages=(hyprland hypridle hyprlock xdg-desktop-portal-hyprland xdg-desktop-por
     bluez bluez-utils blueman
     papirus-icon-theme ttf-jetbrains-mono-nerd noto-fonts-emoji wl-clipboard htop)
 headers=()
-aur_packages=(waybar-git cryptomator docker-sbx)
+aur_packages=(waybar-git cryptomator docker-sbx wlogout)
 sddm=false desktop=false nvidia=false multilib=false
 action=plan
 
